@@ -1,43 +1,24 @@
 name: Installation Validation
 
-on:
-  push:
-    branches: [ none ]
-    paths:
-      - 'examples/env/scripts/setup-pip-deps.sh'
-      - 'docs/tutorial/installation.md'
-      - 'examples/env/validate_installation.py'
-      - 'setup.py'
-      - 'requirements*.txt'
-      - '.github/workflows/installation-validation.yml'
-  pull_request:
-    branches: [ none ]
-    paths:
-      - 'examples/env/scripts/setup-pip-deps.sh'
-      - 'docs/tutorial/installation.md'
-      - 'examples/env/validate_installation.py'
-      - 'setup.py'
-      - 'requirements*.txt'
-      - '.github/workflows/installation-validation.yml'
-  workflow_dispatch:
+on: push
 
 jobs:
   validate-installation:
-    runs-on: ubuntu-latest
-    
+    runs-on: puzl-ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           lfs: true
-          
+
       - name: Set up SSH key
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.REMOTE_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -p 8107 101.6.96.205 >> ~/.ssh/known_hosts
-          
+
       - name: Synchronize repository to remote machine
         run: |
           # Use rsync to synchronize repository to remote machine
@@ -57,7 +38,7 @@ jobs:
             --exclude='.env' \
             --exclude='.venv' \
             -e 'ssh -p 8107' . fuwei@101.6.96.205:/tmp/areal-validation/
-          
+
       - name: Run installation validation on remote machine
         run: |
           ssh -p 8107 fuwei@101.6.96.205 << 'EOF'
@@ -121,8 +102,8 @@ jobs:
             cd ~
             rm -rf /tmp/areal-validation
           EOF
-          
+
       - name: Cleanup SSH key
         if: always()
-        run: |
+        run: |-
           rm -f ~/.ssh/id_rsa

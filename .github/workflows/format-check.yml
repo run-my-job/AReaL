@@ -4,8 +4,8 @@ on: [pull_request]
 
 jobs:
   check_formatting:
-    runs-on: ubuntu-latest
-    
+    runs-on: puzl-ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -22,7 +22,7 @@ jobs:
 
       - name: Check Python formatting with isort
         run: isort --check-only .
-      
+
       - name: Check Python formatting with black
         run: black --check .
 
